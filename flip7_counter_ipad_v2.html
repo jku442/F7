@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flip 7">
+<meta name="format-detection" content="telephone=no">
+<title>Flip 7 Point Counter</title>
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--fg:#1d2230;--mut:#6b7285;--acc:#e8473b;--acc2:#2f7de1;--ok:#1f9d55;--bd:#dde1ea;--chip:#eef0f5}
+@media (prefers-color-scheme:dark){:root{--bg:#13151b;--card:#1d2029;--fg:#e9ecf3;--mut:#9aa1b2;--bd:#30343f;--chip:#2a2e39}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:4px 0 12px;font-size:1.6rem}h1 span{color:var(--acc)}
+h2{font-size:1.1rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font-size:.95rem;width:100%}
+#target{width:100px}
+button{cursor:pointer;border:1px solid var(--bd);border-radius:8px;padding:7px 12px;background:var(--chip);color:var(--fg);font-size:.9rem}
+button.del{padding:3px 8px;font-size:.8rem}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{border:1px solid var(--bd);padding:4px;text-align:center}
+th{background:var(--chip)}
+th{white-space:nowrap}th input{width:calc(100% - 52px);display:inline-block}
+select.emo{font-size:1.2rem;padding:2px;margin-right:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:48px}
+.pname{font-size:1.1rem}
+td.rn{color:var(--mut);width:50px}
+td input{text-align:center}
+td.win input{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+tfoot td{font-weight:800;font-size:1.15rem;background:var(--chip)}
+tfoot td.lead{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.pcard{border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--bg)}
+.pname{font-weight:700}
+.bar{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;margin:6px 0 8px}
+.bar>div{height:100%;background:var(--acc)}
+.stats{display:grid;grid-template-columns:1fr auto;font-size:.85rem;gap:2px 8px;color:var(--mut)}
+.stats b{color:var(--fg);text-align:right}
+.banner{padding:12px;border-radius:10px;background:var(--ok);color:#fff;font-weight:700;margin-bottom:14px;display:none}
+.muted{color:var(--mut);font-size:.85rem}
+/* iPad / touch optimizations */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1400px}
+input,select{font-size:16px}
+td input{height:44px;font-size:18px;font-weight:600}
+th input{height:40px}
+select.emo{height:40px;width:52px}
+th input{width:calc(100% - 58px)}
+button{min-height:44px;padding:8px 16px;font-size:1rem}
+button.del{min-height:40px;min-width:40px}
+#target{height:44px}
+.main{display:grid;gap:14px}
+.main>.card{margin-bottom:0}
+@media (orientation:landscape) and (min-width:1000px){
+  .main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+  #stats{grid-template-columns:1fr}
+  .statcard{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+}
+@media (orientation:landscape) and (min-width:1000px) and (max-width:1200px){.main{grid-template-columns:minmax(0,1fr) 250px}}
+input[type=number]::-webkit-inner-spin-button{display:none}
+/* iPad portrait */
+@media (orientation:portrait){
+  .wrap{padding:12px}
+  h1{font-size:1.8rem;text-align:center}
+  table{min-width:0;table-layout:fixed}
+  th{white-space:normal;padding:6px 3px}
+  th select.emo{display:block;margin:0 auto 4px;width:56px;height:44px;font-size:1.5rem}
+  th input{width:100%;text-align:center;font-weight:600}
+  td.rn,th:first-child{width:46px}
+  th:last-child,td:last-child{width:48px}
+  td input{height:52px;font-size:20px}
+  tfoot td{font-size:1.3rem;padding:10px 4px}
+  #stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .pcard{padding:10px}
+  .stats{font-size:.8rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Flip <span>7</span> Point Counter</h1>
+<div id="banner" class="banner" role="status" aria-live="polite"></div>
+
+<div class="card">
+  <div class="row">
+    <label for="target">Winning score</label>
+    <input id="target" type="number" min="1" step="1">
+    <button type="button" id="addRow">Add row</button>
+    <button type="button" id="newGame">New game</button>
+  </div>
+  <p class="muted" style="margin-bottom:0">Type names in the header (empty = player not in game). Enter scores per round; Enter moves down. 0 counts as a bust.</p>
+</div>
+
+<div class="main">
+<div class="card">
+  <div class="tblwrap"><table id="sheet"></table></div>
+</div>
+
+<div class="card statcard">
+  <h2>Statistics</h2>
+  <div class="grid" id="stats"></div>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+const P=5, KEY='flip7sheet_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const emptyRow=()=>Array(P).fill('');
+let st=load()||{target:200,names:['Player 1','Player 2','Player 3','Player 4',''],rows:[]};
+const DEF_ROWS=10;
+const EMOJIS=['🎩','🚗','🐶','🐱','🚢','👢','🦖','🦆','🐧','🦊','🐻','🐸','🦄','🚀','⚓','🏆','💎','🔔','🎸','🐢'];
+if(!Array.isArray(st.emojis)||st.emojis.length!==P)st.emojis=['🎩','🚗','🐶','🐱','🚢'];
+const lbl=i=>st.emojis[i]+' '+st.names[i];
+while(st.rows.length<DEF_ROWS)st.rows.push(emptyRow());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+const act=()=>st.names.map((n,i)=>n.trim()?i:-1).filter(i=>i>=0);
+const val=v=>v===''?null:Number(v);
+
+function stats(i){
+  let n=0,tot=0,best=null,worst=null,zeros=0,wins=0,xs=[];
+  st.rows.forEach(r=>{
+    const v=val(r[i]); if(v===null)return;
+    n++;tot+=v;xs.push(v);best=best===null?v:Math.max(best,v);worst=worst===null?v:Math.min(worst,v);
+    if(v===0)zeros++;
+    const vals=act().map(j=>val(r[j])).filter(x=>x!==null);
+    if(v>0&&v===Math.max(...vals))wins++;
+  });
+  const m=n?tot/n:0, sd=n>1?Math.sqrt(xs.reduce((a,x)=>a+(x-m)**2,0)/(n-1)):null;
+  return {sd,n,tot,best:best??0,worst:worst??0,zeros,wins,avg:n?tot/n:0,avgNZ:(n-zeros)?tot/(n-zeros):0};
+}
+
+function renderSheet(){
+  const a=act();
+  if(!a.length){$('sheet').innerHTML='';}
+  let h='<thead><tr><th>Round</th>'+st.names.map((n,i)=>`<th><select data-emoji="${i}" aria-label="Player ${i+1} token" class="emo">${EMOJIS.map(x=>`<option${x===st.emojis[i]?' selected':''}>${x}</option>`).join('')}</select><input data-name="${i}" value="${esc(n)}" placeholder="(empty)" maxlength="20" aria-label="Player ${i+1} name"></th>`).join('')+'<th></th></tr></thead><tbody>';
+  st.rows.forEach((r,k)=>{
+    const vals=a.map(j=>val(r[j])).filter(x=>x!==null), mx=vals.length?Math.max(...vals):null;
+    h+=`<tr><td class="rn">${k+1}</td>`+r.map((v,i)=>{
+      const on=st.names[i].trim();
+      const win=on&&mx>0&&val(v)===mx;
+      return `<td class="${win?'win':''}"><input type="number" inputmode="numeric" enterkeyhint="next" data-r="${k}" data-c="${i}" value="${esc(v)}" ${on?'':'disabled'} aria-label="Round ${k+1} player ${i+1}"></td>`;
+    }).join('')+`<td><button type="button" class="del" data-del="${k}" aria-label="Delete round ${k+1}">✕</button></td></tr>`;
+  });
+  const tots=st.names.map((n,i)=>n.trim()?stats(i).tot:null), mx=Math.max(0,...tots.filter(x=>x!==null));
+  h+='</tbody><tfoot><tr><td>Total</td>'+tots.map(t=>`<td class="${t!==null&&t===mx&&mx>0?'lead':''}">${t===null?'':t}</td>`).join('')+'<td></td></tr></tfoot>';
+  $('sheet').innerHTML=h;
+}
+
+function updateTotalsOnly(){ // refresh footer, highlights, stats without rebuilding inputs (keeps focus)
+  const a=act();
+  st.rows.forEach((r,k)=>{
+    const vals=a.map(j=>val(r[j])).filter(x=>x!==null), mx=vals.length?Math.max(...vals):null;
+    r.forEach((v,i)=>{
+      const td=document.querySelector(`input[data-r="${k}"][data-c="${i}"]`)?.parentElement;
+      if(td)td.className=(st.names[i].trim()&&mx>0&&val(v)===mx)?'win':'';
+    });
+  });
+  const tots=st.names.map((n,i)=>n.trim()?stats(i).tot:null), mx=Math.max(0,...tots.filter(x=>x!==null));
+  const cells=document.querySelectorAll('#sheet tfoot td');
+  tots.forEach((t,i)=>{const c=cells[i+1];c.textContent=t===null?'':t;c.className=(t!==null&&t===mx&&mx>0)?'lead':''});
+  renderStats();checkWin();save();
+}
+
+function renderStats(){
+  const T=st.target;
+  $('stats').innerHTML=act().map(i=>{
+    const s=stats(i);
+    return `<div class="pcard"><div class="pname">${esc(lbl(i))}</div>
+      <div class="bar"><div style="width:${Math.min(100,Math.max(0,s.tot/T*100))}%"></div></div>
+      <div class="stats">
+        <span>Total</span><b>${s.tot}</b>
+        <span>To goal</span><b>${Math.max(0,T-s.tot)}</b>
+        <span>Rounds</span><b>${s.n}</b>
+        <span>Avg / round</span><b>${s.avg.toFixed(1)}</b>
+        <span>Avg (no bust)</span><b>${s.avgNZ.toFixed(1)}</b>
+        <span>Std dev</span><b>${s.sd===null?'–':s.sd.toFixed(1)}</b>
+        <span>Best</span><b>${s.best}</b>
+        <span>Busts (0)</span><b>${s.zeros}${s.n?' ('+Math.round(s.zeros/s.n*100)+'%)':''}</b>
+        <span>Round wins</span><b>${s.wins}</b>
+      </div></div>`;
+  }).join('')||'<p class="muted">Add a player name.</p>';
+}
+
+function checkWin(){
+  const b=$('banner'), t=act().map(i=>({i,t:stats(i).tot})), mx=Math.max(0,...t.map(x=>x.t));
+  if(t.length&&mx>=st.target){
+    const lead=t.filter(x=>x.t===mx);
+    b.textContent=lead.length===1?`🏆 ${lbl(lead[0].i)} wins with ${mx} points!`:`Tie at ${mx}: ${lead.map(x=>lbl(x.i)).join(' & ')} – play another round.`;
+    b.style.display='block';
+  } else b.style.display='none';
+}
+
+function renderAll(){$('target').value=st.target;renderSheet();renderStats();checkWin();save()}
+
+$('sheet').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.name!==undefined){st.names[+el.dataset.name]=el.value;save();return}
+  if(el.dataset.r===undefined)return;
+  const r=+el.dataset.r,c=+el.dataset.c,v=el.value.trim();
+  st.rows[r][c]=(v===''||!isFinite(Number(v)))?'':String(Math.round(Number(v)));
+  if(r===st.rows.length-1&&st.rows[r].some(x=>x!=='')){
+    st.rows.push(emptyRow());renderSheet();
+    const f=document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+    if(f){f.focus();const L=f.value.length;try{f.setSelectionRange(L,L)}catch(_){}}
+  }
+  updateTotalsOnly();
+});
+$('sheet').addEventListener('change',e=>{if(e.target.dataset.emoji!==undefined){st.emojis[+e.target.dataset.emoji]=e.target.value;renderAll();return}if(e.target.dataset.name!==undefined)renderAll()});
+$('sheet').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.dataset.r===undefined)return;
+  e.preventDefault();
+  const r=+e.target.dataset.r,c=+e.target.dataset.c;
+  if(r+1>=st.rows.length){st.rows.push(emptyRow());renderSheet();}
+  document.querySelector(`input[data-r="${r+1}"][data-c="${c}"]`)?.focus();
+});
+$('sheet').addEventListener('click',e=>{
+  const d=e.target.closest('button[data-del]');if(!d)return;
+  st.rows.splice(+d.dataset.del,1); if(!st.rows.length)st.rows.push(emptyRow()); renderAll();
+});
+$('target').addEventListener('change',e=>{
+  let v=Math.round(Number(e.target.value)); if(!isFinite(v)||v<1)v=200;
+  st.target=Math.min(v,100000); renderAll();
+});
+$('addRow').addEventListener('click',()=>{st.rows.push(emptyRow());renderAll()});
+$('newGame').addEventListener('click',()=>{
+  if(!confirm('Clear all scores? Names and winning score are kept.'))return;
+  st.rows=Array.from({length:DEF_ROWS},emptyRow);renderAll();
+});
+renderAll();
+})();
+</script>
+</body>
+</html>
