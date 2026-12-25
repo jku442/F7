@@ -25,13 +25,13 @@ button{cursor:pointer;border:1px solid var(--bd);border-radius:8px;padding:7px 1
 button.del{padding:3px 8px;font-size:.8rem}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
 .tblwrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:480px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
 th,td{border:1px solid var(--bd);padding:4px;text-align:center}
 th{background:var(--chip)}
-th{white-space:nowrap}th input{width:calc(100% - 52px);display:inline-block}
+
 select.emo{font-size:1.2rem;padding:2px;margin-right:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:48px}
 .pname{font-size:1.1rem}
-td.rn{color:var(--mut);width:50px}
+td.rn{color:var(--mut)}
 td input{text-align:center}
 td.win input{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
 tfoot td{font-weight:800;font-size:1.15rem;background:var(--chip)}
@@ -50,21 +50,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .wrap{max-width:1400px}
 input,select{font-size:16px}
-td input{height:44px;font-size:18px;font-weight:600}
-th input{height:40px}
-select.emo{height:40px;width:52px}
-th input{width:calc(100% - 58px)}
+td input{height:34px;font-size:17px;font-weight:600;padding:2px 4px}
+th,td{padding:2px 3px}
+th input{height:34px}
+select.emo{height:34px;width:52px;margin:0}
+th input{width:100%;text-align:center;font-weight:600}
 button{min-height:44px;padding:8px 16px;font-size:1rem}
-button.del{min-height:40px;min-width:40px}
+button.del{min-height:32px;min-width:34px;padding:2px 6px}
+.phead{display:flex;justify-content:center;align-items:center;gap:4px;margin-bottom:3px}
+button.rmp{min-height:30px;min-width:30px;padding:0 6px;font-size:.8rem;color:var(--mut)}
+.card{padding:10px}h1{margin:0 0 8px}
+.pcard{padding:8px}.stats{font-size:.8rem}.bar{margin:4px 0 6px}
+th:first-child,td.rn{width:36px}th:last-child,td:last-child{width:42px}
 #target{height:44px}
 .main{display:grid;gap:14px}
 .main>.card{margin-bottom:0}
 @media (orientation:landscape) and (min-width:1000px){
-  .main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
-  #stats{grid-template-columns:1fr}
+  .main{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+  #stats{grid-template-columns:1fr 1fr;gap:8px}
   .statcard{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
 }
-@media (orientation:landscape) and (min-width:1000px) and (max-width:1200px){.main{grid-template-columns:minmax(0,1fr) 250px}}
+@media (orientation:landscape) and (min-width:1000px) and (max-width:1200px){.main{grid-template-columns:minmax(0,1fr) 370px}}
 input[type=number]::-webkit-inner-spin-button{display:none}
 /* iPad portrait */
 @media (orientation:portrait){
@@ -72,12 +78,10 @@ input[type=number]::-webkit-inner-spin-button{display:none}
   h1{font-size:1.8rem;text-align:center}
   table{min-width:0;table-layout:fixed}
   th{white-space:normal;padding:6px 3px}
-  th select.emo{display:block;margin:0 auto 4px;width:56px;height:44px;font-size:1.5rem}
+  th select.emo{width:52px;height:36px;font-size:1.3rem}
   th input{width:100%;text-align:center;font-weight:600}
-  td.rn,th:first-child{width:46px}
-  th:last-child,td:last-child{width:48px}
-  td input{height:52px;font-size:20px}
-  tfoot td{font-size:1.3rem;padding:10px 4px}
+  td input{height:38px;font-size:18px}
+  tfoot td{font-size:1.25rem;padding:6px 3px}
   #stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
   .pcard{padding:10px}
   .stats{font-size:.8rem}
@@ -94,9 +98,10 @@ input[type=number]::-webkit-inner-spin-button{display:none}
     <label for="target">Winning score</label>
     <input id="target" type="number" min="1" step="1">
     <button type="button" id="addRow">Add row</button>
+    <button type="button" id="addPlayer">Add player</button>
     <button type="button" id="newGame">New game</button>
   </div>
-  <p class="muted" style="margin-bottom:0">Type names in the header (empty = player not in game). Enter scores per round; Enter moves down. 0 counts as a bust.</p>
+  <p class="muted" style="margin-bottom:0">Type names in the header; ✕ next to the emoji removes a player. Enter scores per round; Enter moves down. 0 counts as a bust.</p>
 </div>
 
 <div class="main">
@@ -121,11 +126,13 @@ let st=load()||{target:200,names:['Player 1','Player 2','Player 3','Player 4',''
 const DEF_ROWS=10;
 const EMOJIS=['🎩','🚗','🐶','🐱','🚢','👢','🦖','🦆','🐧','🦊','🐻','🐸','🦄','🚀','⚓','🏆','💎','🔔','🎸','🐢'];
 if(!Array.isArray(st.emojis)||st.emojis.length!==P)st.emojis=['🎩','🚗','🐶','🐱','🚢'];
-const lbl=i=>st.emojis[i]+' '+st.names[i];
+const pname=i=>st.names[i].trim()||('Player '+(i+1));
+const lbl=i=>st.emojis[i]+' '+pname(i);
 while(st.rows.length<DEF_ROWS)st.rows.push(emptyRow());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-const act=()=>st.names.map((n,i)=>n.trim()?i:-1).filter(i=>i>=0);
+if(!Array.isArray(st.on)||st.on.length!==P)st.on=st.names.map(n=>!!n.trim());
+const act=()=>st.on.map((o,i)=>o?i:-1).filter(i=>i>=0);
 const val=v=>v===''?null:Number(v);
 
 function stats(i){
@@ -143,33 +150,32 @@ function stats(i){
 
 function renderSheet(){
   const a=act();
-  if(!a.length){$('sheet').innerHTML='';}
-  let h='<thead><tr><th>Round</th>'+st.names.map((n,i)=>`<th><select data-emoji="${i}" aria-label="Player ${i+1} token" class="emo">${EMOJIS.map(x=>`<option${x===st.emojis[i]?' selected':''}>${x}</option>`).join('')}</select><input data-name="${i}" value="${esc(n)}" placeholder="(empty)" maxlength="20" aria-label="Player ${i+1} name"></th>`).join('')+'<th></th></tr></thead><tbody>';
+  let h='<thead><tr><th>Rd</th>'+a.map(i=>`<th><div class="phead"><select data-emoji="${i}" aria-label="Player ${i+1} token" class="emo">${EMOJIS.map(x=>`<option${x===st.emojis[i]?' selected':''}>${x}</option>`).join('')}</select><button type="button" class="rmp" data-rmp="${i}" aria-label="Remove ${esc(pname(i))}">✕</button></div><input data-name="${i}" value="${esc(st.names[i])}" placeholder="Player ${i+1}" maxlength="20" aria-label="Player ${i+1} name"></th>`).join('')+'<th></th></tr></thead><tbody>';
   st.rows.forEach((r,k)=>{
     const vals=a.map(j=>val(r[j])).filter(x=>x!==null), mx=vals.length?Math.max(...vals):null;
-    h+=`<tr><td class="rn">${k+1}</td>`+r.map((v,i)=>{
-      const on=st.names[i].trim();
-      const win=on&&mx>0&&val(v)===mx;
-      return `<td class="${win?'win':''}"><input type="number" inputmode="numeric" enterkeyhint="next" data-r="${k}" data-c="${i}" value="${esc(v)}" ${on?'':'disabled'} aria-label="Round ${k+1} player ${i+1}"></td>`;
+    h+=`<tr><td class="rn">${k+1}</td>`+a.map(i=>{
+      const v=r[i], win=mx>0&&val(v)===mx;
+      return `<td class="${win?'win':''}"><input type="number" inputmode="numeric" enterkeyhint="next" data-r="${k}" data-c="${i}" value="${esc(v)}" aria-label="Round ${k+1} ${esc(pname(i))}"></td>`;
     }).join('')+`<td><button type="button" class="del" data-del="${k}" aria-label="Delete round ${k+1}">✕</button></td></tr>`;
   });
-  const tots=st.names.map((n,i)=>n.trim()?stats(i).tot:null), mx=Math.max(0,...tots.filter(x=>x!==null));
-  h+='</tbody><tfoot><tr><td>Total</td>'+tots.map(t=>`<td class="${t!==null&&t===mx&&mx>0?'lead':''}">${t===null?'':t}</td>`).join('')+'<td></td></tr></tfoot>';
-  $('sheet').innerHTML=h;
+  const tots=a.map(i=>stats(i).tot), mx=Math.max(0,...tots);
+  h+='</tbody><tfoot><tr><td>Σ</td>'+tots.map(t=>`<td class="${t===mx&&mx>0?'lead':''}">${t}</td>`).join('')+'<td></td></tr></tfoot>';
+  $('sheet').innerHTML=a.length?h:'<tr><td class="muted">No players – tap “Add player”.</td></tr>';
+  $('addPlayer').disabled=a.length>=P;
 }
 
-function updateTotalsOnly(){ // refresh footer, highlights, stats without rebuilding inputs (keeps focus)
+function updateTotalsOnly(){
   const a=act();
   st.rows.forEach((r,k)=>{
     const vals=a.map(j=>val(r[j])).filter(x=>x!==null), mx=vals.length?Math.max(...vals):null;
-    r.forEach((v,i)=>{
+    a.forEach(i=>{
       const td=document.querySelector(`input[data-r="${k}"][data-c="${i}"]`)?.parentElement;
-      if(td)td.className=(st.names[i].trim()&&mx>0&&val(v)===mx)?'win':'';
+      if(td)td.className=(mx>0&&val(r[i])===mx)?'win':'';
     });
   });
-  const tots=st.names.map((n,i)=>n.trim()?stats(i).tot:null), mx=Math.max(0,...tots.filter(x=>x!==null));
+  const tots=a.map(i=>stats(i).tot), mx=Math.max(0,...tots);
   const cells=document.querySelectorAll('#sheet tfoot td');
-  tots.forEach((t,i)=>{const c=cells[i+1];c.textContent=t===null?'':t;c.className=(t!==null&&t===mx&&mx>0)?'lead':''});
+  tots.forEach((t,k)=>{const c=cells[k+1];if(!c)return;c.textContent=t;c.className=(t===mx&&mx>0)?'lead':''});
   renderStats();checkWin();save();
 }
 
@@ -206,7 +212,7 @@ function renderAll(){$('target').value=st.target;renderSheet();renderStats();che
 
 $('sheet').addEventListener('input',e=>{
   const el=e.target;
-  if(el.dataset.name!==undefined){st.names[+el.dataset.name]=el.value;save();return}
+  if(el.dataset.name!==undefined){st.names[+el.dataset.name]=el.value;renderStats();checkWin();save();return}
   if(el.dataset.r===undefined)return;
   const r=+el.dataset.r,c=+el.dataset.c,v=el.value.trim();
   st.rows[r][c]=(v===''||!isFinite(Number(v)))?'':String(Math.round(Number(v)));
@@ -232,6 +238,16 @@ $('sheet').addEventListener('click',e=>{
 $('target').addEventListener('change',e=>{
   let v=Math.round(Number(e.target.value)); if(!isFinite(v)||v<1)v=200;
   st.target=Math.min(v,100000); renderAll();
+});
+$('sheet').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rmp]');if(!b)return;
+  const i=+b.dataset.rmp;
+  if(!confirm('Remove '+pname(i)+' and their scores?'))return;
+  st.on[i]=false;st.rows.forEach(r=>r[i]='');renderAll();
+});
+$('addPlayer').addEventListener('click',()=>{
+  const i=st.on.indexOf(false);if(i<0)return;
+  st.on[i]=true;st.names[i]='Player '+(i+1);st.rows.forEach(r=>r[i]='');renderAll();
 });
 $('addRow').addEventListener('click',()=>{st.rows.push(emptyRow());renderAll()});
 $('newGame').addEventListener('click',()=>{
